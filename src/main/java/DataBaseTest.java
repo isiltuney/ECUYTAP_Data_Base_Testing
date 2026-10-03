@@ -10,7 +10,7 @@ public class DataBaseTest {
         //MySQL sunucu adresi ve Workbench' te oluşturduğumuz veri tabanının adı
         String url = "jdbc:mysql://localhost:3306/ecuytap_automation_db";
         String username = "root";
-        String password = "********"; // root şifremizi yazıyoruz.
+        String password = "*******"; // root şifremizi yazıyoruz.
 
 
         try {
@@ -28,6 +28,20 @@ public class DataBaseTest {
 
             statement.executeUpdate(insertQuery);
             System.out.println("=> Test kullanıcısı işlemi kontrol edildi/eklendi.");
+
+            //Veri Güncelleme
+            //Eklediğimiz otomasyon kullanıcısının rolünü 'customer' yerine 'admin' yapıyoruz
+            String updateQuery = "UPDATE users SET role = 'admin' WHERE username = 'otomasyon_kullanicisi'";
+            statement.executeUpdate(updateQuery);
+            System.out.println("=> Veri Güncelleme: 'otomasyon_kullanicisi' rolü admin olarak güncellendi ");
+
+
+            // Veri Silme
+            //Örnek olarak sistemdeki 'test_user2' isimli test kullanıcısını siliyoruz
+            String deleteQuery = "DELETE FROM users WHERE username = 'test_user2'";
+            statement.executeUpdate(deleteQuery);
+            System.out.println("=> Veri Silme: 'test_user2' isimli kullanıcı veri tabanından silindi.");
+
 
 
             // 3. users tablosundaki tüm verileri çekmek için sorguyu çalıştırıyoruz
