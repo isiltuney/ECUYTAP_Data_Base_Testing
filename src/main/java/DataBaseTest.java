@@ -42,6 +42,21 @@ public class DataBaseTest {
             statement.executeUpdate(deleteQuery);
             System.out.println("=> Veri Silme: 'test_user2' isimli kullanıcı veri tabanından silindi.");
 
+             // MySQL de  WORKBENCH'TE OLUŞTURDUĞUMUZ ÜRÜNLERİ(ve ürün tablosunu) JAVA'YA YANSITMA ---
+            //Products tablosundaki tüm verileri çekiyoruz.
+            ResultSet productResultSet = statement.executeQuery("SELECT * FROM products");
+
+            System.out.println("--- E-Ticaret Sitesi Test Ürünleri --- ");
+            while (productResultSet.next()) {
+                String name = productResultSet.getString("product_name");
+                 double price = productResultSet.getDouble("price");
+                 int stock = productResultSet.getInt("stock");
+                 String cat = productResultSet.getString("category");
+
+                System.out.println("Ürün: " + name + " | Fiyat: $" + price + " | Stok: " + stock + " | Kategori: " + cat);
+
+            }
+            System.out.println("-------------------------------------------------\n");
 
 
             // 3. users tablosundaki tüm verileri çekmek için sorguyu çalıştırıyoruz
