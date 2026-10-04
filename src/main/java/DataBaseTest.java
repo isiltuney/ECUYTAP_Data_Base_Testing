@@ -10,7 +10,7 @@ public class DataBaseTest {
         //MySQL sunucu adresi ve Workbench' te oluşturduğumuz veri tabanının adı
         String url = "jdbc:mysql://localhost:3306/ecuytap_automation_db";
         String username = "root";
-        String password = "mysql.sifre236"; // root şifremizi yazıyoruz.
+        String password = "*********"; // root şifremizi yazıyoruz.
 
 
         try {

@@ -11,7 +11,7 @@ public class UserAndProductTests {
 
     String url= "jdbc:mysql://localhost:3306/ecuytap_automation_db";
     String username = "root";
-    String password = "*********";
+    String password = "*******";
 
     @Test
     public void testProductTableIsNotEmpty(){
