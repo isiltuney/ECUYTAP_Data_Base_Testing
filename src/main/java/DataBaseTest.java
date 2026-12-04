@@ -10,16 +10,14 @@ public class DataBaseTest {
         //MySQL sunucu adresi ve Workbench' te oluşturduğumuz veri tabanının adı
         String url = "jdbc:mysql://localhost:3306/ecuytap_automation_db";
         String username = "root";
-        String password = "*********"; // root şifremizi yazıyoruz.
+        String password = System.getenv("DB_PASSWORD"); // Şifre koda yazılmaz, ortam değişkeninden okunur
 
 
-        try {
-            // 1. Veri tabanına bağlantıyı başlatıyoruz
-            Connection connection = DriverManager.getConnection(url, username, password);
-            System.out.println(">>> MySQL Veri Tabanına Başarıyla Bağlanıldı! <<< ");
+       try (Connection connection = DriverManager.getConnection(url, username, password);
+     Statement statement = connection.createStatement()) {
 
-            // 2. SQL sorgusu gönderebilmek için bir ifade (Statement) oluşturuyoruz
-            Statement statement = connection.createStatement();
+             // 1. Veri tabanına bağlantı başarıyla kuruldu
+              System.out.println(">>> MySQL Veri Tabanına Başarıyla Bağlanıldı! <<< ");
 
             // Kullanıcı Ekleme (Insert)
            // Not: Eğer bu kullanıcı veri tabanında zaten varsa hata vermemesi için 'IGNORE' komutunu ekledik
@@ -72,11 +70,7 @@ public class DataBaseTest {
                 System.out.println("Kullanıcı Adı:" + user + " | E-posta: " + mail + " | Rolü: " + rol);
             }
 
-            // 5. İşimiz bittiğinde bağlantıyı güvenli bir şekilde kapatıyoruz
-               connection.close();
-            System.out.println("Veritabanı bağlantısı kapatıldı.");
-
-
+           
         }catch (Exception e){
             System.out.println("Bağlantı hatası oluştu: " + e.getMessage());
             e.printStackTrace();
@@ -86,56 +80,7 @@ public class DataBaseTest {
     }
 }
 
-/*
-import java.sql.*;
 
-public class DatabaseTest {
-    // Şifrenizi buraya bir kez yazmanız yeterli
-    private static final String URL = "jdbc:mysql://localhost:3306/ecuytap_automation_db";
-    private static final String USERNAME = "root";
-    private static final String PASSWORD = "KENDI_ROOT_SIFRENIZI_BURAYA_YAZIN";
-
-    public static void main(String[] args) {
-        try (Connection connection = DriverManager.getConnection(URL, USERNAME, PASSWORD)) {
-            System.out.println(">>> MySQL Veri Tabanına Başarıyla Bağlanıldı! <<<");
-
-            // 1. İşlem: Kullanıcı Ekle (İhtiyacınıza göre burayı açıp kapatabilirsiniz)
-            kullaniciEkle(connection, "otomasyon_kullanicisi", "otomasyon@ecuytap.com", "AutoPass123!");
-
-            // 2. İşlem: Kullanıcıları Listele
-            kullanicilariListele(connection);
-
-        } catch (Exception e) {
-            System.out.println("Hata oluştu: " + e.getMessage());
-            e.printStackTrace();
-        }
-    }
-
-    // --- KULLANICI EKLEME METODU ---
-    public static void kullaniciEkle(Connection conn, String username, String email, String password) throws SQLException {
-        String insertSQL = "INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?)";
-        try (PreparedStatement pstmt = conn.prepareStatement(insertSQL)) {
-            pstmt.setString(1, username);
-            pstmt.setString(2, email);
-            pstmt.setString(3, password);
-            pstmt.setString(4, "customer");
-
-            int rows = pstmt.executeUpdate();
-            if (rows > 0) System.out.println("=> BAŞARILI: " + username + " veri tabanına eklendi.");
-        } catch (SQLException e) {
-            // Eğer kullanıcı zaten varsa hata vermemesi için önlem
-            System.out.println("Kullanıcı eklenemedi (Muhtemelen zaten var): " + e.getMessage());
-        }
-    }
-
-    // --- KULLANICI LİSTELEME METODU ---
-    public static void kullanicilariListele(Connection conn) throws SQLException {
-        String selectSQL = "SELECT * FROM users";
-        try (Statement stmt = conn.createStatement(); ResultSet rs = stmt.executeQuery(selectSQL)) {
-            System.out.println("\n--- Kayıtlı Test Kullanıcıları ---");
-            while (rs.next()) {
-                System.out.println("Kullanıcı: " + rs.getString("username") + " | E-posta: " + rs.getString("email"));
-            }
             System.out.println("----------------------------------\n");
         }
     }
