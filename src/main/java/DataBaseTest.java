@@ -81,8 +81,3 @@ public class DataBaseTest {
 }
 
 
-            System.out.println("----------------------------------\n");
-        }
-    }
-}
- 
