@@ -1,4 +1,5 @@
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
@@ -8,68 +9,62 @@ import java.sql.Statement;
 
 public class UserAndProductTests {
 
-
-    String url= "jdbc:mysql://localhost:3306/ecuytap_automation_db";
+    String url = "jdbc:mysql://localhost:3306/ecuytap_automation_db";
     String username = "root";
-    String password = "*******";
+    String password = System.getenv("DB_PASSWORD");
 
+    @BeforeEach
+    public void checkPasswordIsSet() {
+        Assertions.assertNotNull(password, "HATA: DB_PASSWORD ortam değişkeni tanımlı değil!");
+    }
+
+    // 1. TEST: Ürünler tablosu boş olmamalı
     @Test
-    public void testProductTableIsNotEmpty(){
-        try{
-            // 1. Veri tabanına bağlanıyoruz
-            Connection connection = DriverManager.getConnection(url, username, password);
-            Statement statement = connection.createStatement();
-
-            // 2. Ürünler tablosundaki toplam kayıt sayısını çekiyoruz
-            ResultSet resultSet = statement.executeQuery("SELECT COUNT(*) FROM products");
+    public void testProductTableIsNotEmpty() {
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+             Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery("SELECT COUNT(*) FROM products")) {
 
             int urunSayisi = 0;
-            if (resultSet.next()){
+            if (resultSet.next()) {
                 urunSayisi = resultSet.getInt(1);
             }
 
-            // 3. OTOMASYON DOĞRULAMASI (Assertion)
-            // Eğer ürün sayısı 0'dan büyükse test GEÇER (Passed), 0 ise KALIR (Failed).
+            // Ürün sayısı 0'dan büyükse test geçer, 0 ise kalır
             Assertions.assertTrue(urunSayisi > 0, "HATA: Ürünler tablosu boş görünüyor!");
             System.out.println("TEST BAŞARILI: Veri tabanında toplam " + urunSayisi + " ürün bulundu.");
 
-            connection.close();
-        } catch (Exception e){
-            Assertions.fail("Veri tabanı bağlantı hatası veya test başarısız: " + e.getMessage());
+        } catch (Exception e) {
+            Assertions.fail("Veri tabanı bağlantı hatası: " + e.getMessage());
         }
     }
 
-    // 2. TEST: Kullanıcı Rolü ve Şifre Doğrulama
-     public void  tetUserRolesAndPasswords(){
-        try{
-            Connection connection = DriverManager.getConnection(url, username, password);
-            Statement statement = connection.createStatement();
+    // 2. TEST: Kullanıcının rolü ve e-postası doğru olmalı
+    @Test
+    public void testUserRoleAndEmail() {
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+             Statement statement = connection.createStatement()) {
 
-            //Workbench'te rölünü 'admin' yaptığımız otomasyon kullanıcısını sorguluyoruz
-            String query = "SELECT * FROM users WHERE username = 'otomasyon_kullanicisi' ";
-            ResultSet resultSet = statement.executeQuery(query);
+            // Test verisini kendimiz hazırlıyoruz (başka dosyaya bağımlı olmasın)
+            statement.executeUpdate("INSERT IGNORE INTO users (username, email, password, role) " +
+                    "VALUES ('otomasyon_kullanicisi', 'otomasyon@ecuytap.com', 'AutoPass123!', 'admin')");
+            statement.executeUpdate("UPDATE users SET role = 'admin' WHERE username = 'otomasyon_kullanicisi'");
 
-            // Kulanıcının veri tabanında gerçekten var olduğunu doğruluyoruz
+            ResultSet resultSet = statement.executeQuery(
+                    "SELECT * FROM users WHERE username = 'otomasyon_kullanicisi'");
+
             Assertions.assertTrue(resultSet.next(), "HATA: 'otomasyon_kullanicisi' veri tabanında bulunamadı!");
 
-            //Veri tabanından gelen değerleri değişkenlere alıyoruz
             String actualRole = resultSet.getString("role");
             String actualEmail = resultSet.getString("email");
 
-            //OTOMASYON DOĞRULAMALARI (Assertions):
-            //Beklenen rol 'admin' olmalı (Çünkü az önce güncellemiştik)
             Assertions.assertEquals("admin", actualRole, "HATA: Kullanıcı rolü beklenenden farklı!");
+            Assertions.assertEquals("otomasyon@ecuytap.com", actualEmail, "HATA: E-posta adresi hatalı!");
 
-            //Beklenen e-posta kontrolü
-            Assertions.assertEquals("otomasyon@ecuytap.com", actualEmail, "HATA: E-posta adresi hatalı!" );
+            System.out.println("TEST 2 BAŞARILI: Rol ve e-posta doğrulandı (Rol: " + actualRole + ").");
 
-            System.out.println("TEST 2 BAŞARILI: 'otomasyon_kullanicisi' rolü ve e-postası başarıyla doğrulandı (Rol: " + actualRole + ").");
-
-            connection.close();
-        }catch (Exception e){
+        } catch (Exception e) {
             Assertions.fail("Test koşulurken bir hata meydana geldi: " + e.getMessage());
         }
-
-     }
-
+    }
 }
