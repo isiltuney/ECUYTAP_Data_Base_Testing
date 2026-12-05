@@ -9,7 +9,7 @@ A small learning project that validates the data of an e-commerce test database 
 - MySQL with JDBC (mysql-connector-j 8.0.33)
 
 ## Test Database
-A local MySQL schema named `ecuytap_automation_db`, created with MySQL Workbench:
+A MySQL schema named `ecuytap_automation_db` (created with MySQL Workbench, reproducible with the script below):
 - `users`: username, email, password, role
 - `products`: product_name, price, stock, category
 
